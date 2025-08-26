@@ -7,8 +7,7 @@
 #include <arrow/array.h>
 #include <arrow/builder.h>
 #include <random>
-#include <vector>
-#include <string>
+#include <bits/stdc++.h>
 class CustomMemoryPool : public arrow::MemoryPool {
 public:
     CustomMemoryPool(){
@@ -16,7 +15,15 @@ public:
     }
     arrow::Status Allocate(int64_t size, int64_t alignment, uint8_t** out) override {
         std::cout<<"allocate:"<<size<<std::endl;
+        if(free_space.count(size)){
+            auto p=free_space.find(size);
+            auto ret=p->second;
+            free_space.erase(p);
+            *out=ret;
+            return arrow::Status::OK();
+        }
         alloc_cnt++;
+        
         return default_pool_->Allocate(size, alignment, out);
     }
 
@@ -27,6 +34,10 @@ public:
     }
 
     void Free(uint8_t* buffer, int64_t size, int64_t alignment) override {
+        {
+            free_space.emplace(size,buffer);
+            return;
+        }
         free_cnt++;
         std::cout<<"free:"<<size<<std::endl;
         default_pool_->Free(buffer,size,alignment);
@@ -52,9 +63,8 @@ public:
     }
 
 private:
-    std::vector<uint8_t> preallocated_buffer_ = std::vector<uint8_t>(4096 * 4);  // 预留足够空间
     std::unique_ptr<MemoryPool> default_pool_;
-    
+    std::multimap<int64_t,uint8_t*> free_space;
 };
 
 std::shared_ptr<arrow::ChunkedArray> compute(std::shared_ptr<arrow::ChunkedArray> project,CustomMemoryPool* mem_pool){
