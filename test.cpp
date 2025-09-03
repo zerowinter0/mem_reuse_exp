@@ -286,12 +286,12 @@ int main() {
     //results.reserve(100000);
     auto load_res=LoadMultipleChunkedArrays(cache_file);
     std::vector<std::shared_ptr<arrow::ChunkedArray>> projects=load_res.ValueOrDie();
-    std::vector<std::shared_ptr<arrow::ChunkedArray>> projects_1;
-    std::vector<std::shared_ptr<arrow::ChunkedArray>> projects_2;
-    for(int i=0;i<100*1000;i++){
-        projects_1.push_back(create_num_data());
-        projects_2.push_back(create_num_data());
-    }
+    // std::vector<std::shared_ptr<arrow::ChunkedArray>> projects_1;
+    // std::vector<std::shared_ptr<arrow::ChunkedArray>> projects_2;
+    // for(int i=0;i<100*1000;i++){
+    //     projects_1.push_back(create_num_data());
+    //     projects_2.push_back(create_num_data());
+    // }
     // auto status = SaveMultipleChunkedArrays(projects, cache_file);
     // if (!status.ok()) {
     //     std::cerr << "Failed to save: " << status.ToString() << std::endl;
