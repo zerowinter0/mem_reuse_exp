@@ -1,2 +1,2 @@
-g++ -std=c++17 test.cpp -o test     -larrow
+g++ -std=c++17 -g test.cpp -o test     -larrow
 ./test
